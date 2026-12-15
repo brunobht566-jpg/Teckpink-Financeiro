@@ -10,14 +10,43 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <title>TeckPink Financeiro</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>💰 TeckPink Financeiro</h1>
-      <p>Organize suas receitas, despesas e acompanhe seu dinheiro.</p>
+      <p>Organize suas receitas, despesas e acompanhe seu dinheiro com segurança.</p>
     </header>
+
+    <section id="setupMessage" class="auth-panel" hidden>
+      <h3>⚙️ Configure o banco compartilhado</h3>
+      <p>Preencha o endereço e a chave pública do seu projeto Supabase em <code>supabase-config.js</code> e siga o guia do repositório.</p>
+    </section>
+
+    <section id="loginPanel" class="auth-panel" hidden>
+      <h3>🔐 Entrar na conta compartilhada</h3>
+      <form id="loginForm">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Senha</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">Entrar</button>
+      </form>
+      <p id="authStatus" class="note" role="status" aria-live="polite"></p>
+    </section>
+
+    <div id="appContent" hidden>
+    <div class="account-bar">
+      <span>Conectado: <strong id="accountEmail"></strong></span>
+      <div>
+        <button class="secondary small" id="atualizar" type="button">Atualizar</button>
+        <button class="secondary small" id="sair" type="button">Sair</button>
+      </div>
+    </div>
+    <p id="appStatus" class="note" role="status" aria-live="polite"></p>
 
     <nav class="menu" aria-label="Menu principal">
       <button class="menu-item active" type="button" data-page="inicio">🏠 Início</button>
@@ -123,8 +152,9 @@
         <button class="secondary" id="importar" type="button">Importar backup</button>
       </div>
       <input type="file" id="fileImport" accept=".json,application/json" hidden>
-      <p class="note">Os lançamentos ficam salvos neste navegador e neste aparelho. Exporte um backup regularmente para não perder seus dados. Limpar os dados do navegador pode apagar os lançamentos. O backup não é sincronizado automaticamente entre aparelhos.</p>
+      <p class="note">Os lançamentos são compartilhados entre as contas autorizadas e ficam salvos na nuvem. A importação mescla os dados do backup sem apagar os lançamentos existentes.</p>
     </section>
+    </div>
   </div>
 </body>
 </html>
