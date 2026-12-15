@@ -23,6 +23,16 @@ body {
 header { text-align: center; padding: 18px 0 10px; }
 header h1 { margin: 0 0 7px; color: var(--green); }
 header p { margin: 0; color: var(--muted); font-size: 14px; }
+#appContent[hidden], [hidden] { display: none !important; }
+.auth-panel { max-width: 520px; margin: 24px auto; }
+.auth-panel p { color: var(--muted); line-height: 1.5; }
+.auth-panel code { overflow-wrap: anywhere; }
+.account-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 14px 0 4px; color: var(--muted); font-size: 13px; }
+.account-bar strong { color: var(--text); overflow-wrap: anywhere; }
+.account-bar button + button { margin-left: 5px; }
+#appStatus:empty, #authStatus:empty { display: none; }
+#appStatus.error, #authStatus.error { color: var(--red); }
+#appStatus.success { color: var(--green); }
 
 .menu {
   display: grid;

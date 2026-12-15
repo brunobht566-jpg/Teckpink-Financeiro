@@ -1,9 +1,20 @@
 "use strict";
 
-const STORAGE_KEY = "teckpink_financeiro_v1";
 const $ = id => document.getElementById(id);
+const config = window.TECKPINK_SUPABASE_CONFIG || {};
+const LEGACY_STORAGE_KEY = "teckpink_financeiro_v1";
+let supabase = null;
 let lancamentos = [];
 let editandoId = null;
+let usuarioId = null;
+
+try {
+  if (config.url && config.anonKey && window.supabase?.createClient) {
+    supabase = window.supabase.createClient(config.url, config.anonKey);
+  }
+} catch (erro) {
+  console.error("Configuração do Supabase inválida.", erro);
+}
 
 const moeda = valor => Number(valor || 0).toLocaleString("pt-BR", {
   style: "currency",
@@ -32,39 +43,89 @@ const nomeMes = chave => {
   });
 };
 
-function salvar() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(lancamentos));
-    return true;
-  } catch (erro) {
-    console.error("Não foi possível salvar os lançamentos neste navegador.", erro);
-    alert("Não foi possível salvar os dados neste navegador. Exporte um backup e verifique o espaço disponível.");
-    return false;
-  }
+function mostrarStatus(elemento, mensagem = "", tipo = "") {
+  elemento.textContent = mensagem;
+  elemento.className = tipo ? `note ${tipo}` : "note";
 }
 
-function carregar() {
-  try {
-    const dados = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    lancamentos = Array.isArray(dados) ? dados.filter(item =>
-      item &&
-      typeof item.id === "string" &&
-      typeof item.descricao === "string" &&
-      Number.isFinite(Number(item.valor)) &&
-      Number(item.valor) > 0 &&
-      (item.tipo === "receita" || item.tipo === "despesa") &&
-      dataValida(item.data)
-    ).map(item => ({
-      ...item,
-      valor: Number(item.valor),
-      categoria: typeof item.categoria === "string" ? item.categoria : "Outros",
-      periodicidade: item.periodicidade === "fixo" ? "fixo" : "variavel"
-    })) : [];
-  } catch (erro) {
-    console.error("Não foi possível carregar os lançamentos salvos.", erro);
-    lancamentos = [];
-    alert("Não foi possível carregar os dados salvos. Verifique o armazenamento do navegador.");
+function lancamentoValido(item) {
+  return item &&
+    typeof item.id === "string" &&
+    typeof item.descricao === "string" &&
+    item.descricao.trim().length > 0 &&
+    item.descricao.length <= 80 &&
+    Number.isFinite(Number(item.valor)) &&
+    Number(item.valor) > 0 &&
+    (item.tipo === "receita" || item.tipo === "despesa") &&
+    dataValida(item.data);
+}
+
+async function importarDadosLocais() {
+  const chaveMigracao = `teckpink_financeiro_migrado_${usuarioId}`;
+  if (localStorage.getItem(chaveMigracao)) return;
+
+  const antigos = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || "[]");
+  if (!Array.isArray(antigos) || !antigos.length) {
+    localStorage.setItem(chaveMigracao, "sim");
+    return;
   }
+
+  const validos = antigos.filter(lancamentoValido).map(item => ({
+    id: item.id,
+    descricao: item.descricao.trim(),
+    valor: Number(item.valor),
+    tipo: item.tipo,
+    categoria: typeof item.categoria === "string" && item.categoria.trim()
+      ? item.categoria.trim()
+      : "Outros",
+    periodicidade: item.periodicidade === "fixo" ? "fixo" : "variavel",
+    data: item.data
+  }));
+  if (!validos.length) {
+    localStorage.setItem(chaveMigracao, "sim");
+    return;
+  }
+
+  if (!confirm(`Encontramos ${validos.length} lançamentos antigos salvos neste navegador. Deseja mesclá-los à conta compartilhada?`)) {
+    localStorage.setItem(chaveMigracao, "ignorado");
+    return;
+  }
+
+  const { error } = await supabase
+    .from("lancamentos")
+    .upsert(validos, { onConflict: "id", ignoreDuplicates: true });
+  if (error) throw error;
+  localStorage.setItem(chaveMigracao, "sim");
+}
+
+async function carregarDados() {
+  if (!supabase || !usuarioId) return;
+  const idDaSessao = usuarioId;
+  mostrarStatus($("appStatus"), "Atualizando dados...");
+  const { data: membership, error: membershipError } = await supabase
+    .from("finance_members")
+    .select("user_id")
+    .maybeSingle();
+  if (membershipError) throw membershipError;
+  if (!membership) throw new Error("Esta conta ainda não foi autorizada para acessar os dados compartilhados.");
+  await importarDadosLocais();
+
+  const { data, error } = await supabase
+    .from("lancamentos")
+    .select("id, descricao, valor, tipo, categoria, periodicidade, data")
+    .order("data", { ascending: false });
+
+  if (error) throw error;
+  if (idDaSessao !== usuarioId) return;
+
+  lancamentos = (data || []).filter(lancamentoValido).map(item => ({
+    ...item,
+    valor: Number(item.valor),
+    categoria: typeof item.categoria === "string" ? item.categoria : "Outros",
+    periodicidade: item.periodicidade === "fixo" ? "fixo" : "variavel"
+  }));
+  mostrarStatus($("appStatus"));
+  renderizar();
 }
 
 function preencherMeses() {
@@ -234,6 +295,75 @@ function abrirPagina(nome) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function exibirSessao(session) {
+  const user = session?.user;
+  if (!user) {
+    usuarioId = null;
+    lancamentos = [];
+    $("appContent").hidden = true;
+    $("loginPanel").hidden = !supabase;
+    $("accountEmail").textContent = "";
+    mostrarStatus($("authStatus"));
+    return;
+  }
+
+  if (usuarioId === user.id) return;
+  usuarioId = user.id;
+  $("loginPanel").hidden = true;
+  $("appContent").hidden = false;
+  $("accountEmail").textContent = user.email || "";
+  $("data").value = dataHoje();
+  carregarDados().catch(erro => {
+    console.error("Não foi possível carregar os lançamentos compartilhados.", erro);
+    const mensagem = erro.message?.includes("não foi autorizada")
+      ? "Esta conta ainda não foi autorizada pelo responsável pelo banco."
+      : "Não foi possível carregar os dados. Confira a configuração do banco e a conexão.";
+    mostrarStatus($("appStatus"), mensagem, "error");
+  });
+  abrirPagina(location.hash.slice(1) || "inicio");
+}
+
+if (supabase) {
+  $("loginPanel").hidden = false;
+  supabase.auth.onAuthStateChange((_evento, session) => {
+    setTimeout(() => exibirSessao(session), 0);
+  });
+} else {
+  $("setupMessage").hidden = false;
+}
+
+$("loginForm").addEventListener("submit", async evento => {
+  evento.preventDefault();
+  if (!supabase) return;
+  mostrarStatus($("authStatus"), "Entrando...");
+  const { error } = await supabase.auth.signInWithPassword({
+    email: $("email").value.trim(),
+    password: $("password").value
+  });
+  if (error) {
+    console.error("Falha no login.", error);
+    mostrarStatus($("authStatus"), "Não foi possível entrar. Verifique o e-mail e a senha e confirme que sua conta está autorizada.", "error");
+  }
+});
+
+async function excluirLancamento(id) {
+  if (!confirm("Deseja realmente excluir esta movimentação para todas as pessoas?")) return;
+  const { error } = await supabase.from("lancamentos").delete().eq("id", id);
+  if (error) {
+    console.error("Não foi possível excluir a movimentação.", error);
+    mostrarStatus($("appStatus"), "Não foi possível excluir a movimentação.", "error");
+    return;
+  }
+  if (editandoId === id) limparFormulario();
+  try {
+    await carregarDados();
+    mostrarStatus($("appStatus"), "Movimentação excluída.", "success");
+  } catch (erro) {
+    console.error("Movimentação excluída, mas a lista não pôde ser atualizada.", erro);
+    mostrarStatus($("appStatus"), "A movimentação foi excluída, mas não foi possível atualizar a lista.", "error");
+  }
+}
+
 document.querySelectorAll(".menu-item").forEach(botao => {
   botao.addEventListener("click", () => abrirPagina(botao.dataset.page));
 });
@@ -246,21 +376,13 @@ window.addEventListener("hashchange", () => {
   abrirPagina(location.hash.slice(1) || "inicio");
 });
 
-function excluirLancamento(id) {
-  if (!confirm("Deseja realmente excluir esta movimentação?")) return;
-  lancamentos = lancamentos.filter(item => item.id !== id);
-  if (editandoId === id) limparFormulario();
-  salvar();
-  renderizar();
-}
-
-$("formulario").addEventListener("submit", evento => {
+$("formulario").addEventListener("submit", async evento => {
   evento.preventDefault();
   const descricao = $("descricao").value.trim();
   const valor = Number($("valor").value);
   const data = $("data").value;
 
-  if (!descricao || !Number.isFinite(valor) || valor <= 0 || !dataValida(data)) {
+  if (!descricao || descricao.length > 80 || !Number.isFinite(valor) || valor <= 0 || !dataValida(data)) {
     alert("Preencha a descrição, um valor maior que zero e uma data válida.");
     return;
   }
@@ -275,21 +397,42 @@ $("formulario").addEventListener("submit", evento => {
     data
   };
 
-  if (editandoId) {
-    lancamentos = lancamentos.map(atual => atual.id === editandoId ? item : atual);
-  } else {
-    lancamentos.push(item);
+  const { error } = await supabase.from("lancamentos").upsert(item);
+  if (error) {
+    console.error("Não foi possível salvar a movimentação compartilhada.", error);
+    mostrarStatus($("appStatus"), "Não foi possível salvar. Verifique sua conexão e tente novamente.", "error");
+    return;
   }
 
-  salvar();
   limparFormulario();
-  renderizar();
+  try {
+    await carregarDados();
+    mostrarStatus($("appStatus"), "Movimentação salva para as contas compartilhadas.", "success");
+  } catch (erro) {
+    console.error("Movimentação salva, mas a lista não pôde ser atualizada.", erro);
+    mostrarStatus($("appStatus"), "A movimentação foi salva, mas não foi possível atualizar a lista.", "error");
+  }
 });
 
 $("cancelEdit").addEventListener("click", limparFormulario);
 $("filtroMes").addEventListener("change", renderizar);
 $("filtroTipo").addEventListener("change", renderizar);
 $("mesResumo").addEventListener("change", renderizar);
+
+$("atualizar").addEventListener("click", () => {
+  carregarDados().catch(erro => {
+    console.error("Não foi possível atualizar os lançamentos.", erro);
+    mostrarStatus($("appStatus"), "Não foi possível atualizar os dados.", "error");
+  });
+});
+
+$("sair").addEventListener("click", async () => {
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    console.error("Não foi possível encerrar a sessão.", error);
+    mostrarStatus($("appStatus"), "Não foi possível sair da conta.", "error");
+  }
+});
 
 $("exportar").addEventListener("click", () => {
   const backup = {
@@ -317,42 +460,46 @@ $("fileImport").addEventListener("change", async evento => {
     const lista = Array.isArray(dados) ? dados : dados.lancamentos;
     if (!Array.isArray(lista)) throw new Error("Formato de backup inválido");
 
-    const validos = lista.filter(item =>
-      item &&
-      typeof item.descricao === "string" &&
-      item.descricao.trim().length > 0 &&
-      Number.isFinite(Number(item.valor)) &&
-      Number(item.valor) > 0 &&
-      (item.tipo === "receita" || item.tipo === "despesa") &&
-      dataValida(item.data)
-    );
-
-    if (!confirm(`Foram encontrados ${validos.length} lançamentos válidos. A importação substituirá os dados atuais. Continuar?`)) return;
-
-    lancamentos = validos.map(item => ({
-      ...item,
-      id: String(item.id || `${Date.now()}${Math.random()}`),
+    const validos = lista.filter(lancamentoValido).map(item => ({
+      id: item.id,
       descricao: item.descricao.trim(),
       valor: Number(item.valor),
+      tipo: item.tipo,
       categoria: typeof item.categoria === "string" && item.categoria.trim()
         ? item.categoria.trim()
         : "Outros",
-      periodicidade: item.periodicidade === "fixo" ? "fixo" : "variavel"
+      periodicidade: item.periodicidade === "fixo" ? "fixo" : "variavel",
+      data: item.data
     }));
 
-    const salvo = salvar();
-    limparFormulario();
-    renderizar();
-    if (salvo) alert("Backup importado com sucesso!");
+    if (!confirm(`Foram encontrados ${validos.length} lançamentos válidos. Os dados serão mesclados, sem apagar lançamentos existentes. Continuar?`)) return;
+    if (validos.length) {
+      const { error } = await supabase
+        .from("lancamentos")
+        .upsert(validos, { onConflict: "id", ignoreDuplicates: true });
+      if (error) throw error;
+    }
+
+    await carregarDados();
+    mostrarStatus($("appStatus"), "Backup importado e mesclado com sucesso.", "success");
   } catch (erro) {
     console.error("Não foi possível importar o backup.", erro);
-    alert("Não foi possível importar. Verifique se o arquivo é um backup válido.");
+    mostrarStatus($("appStatus"), "Não foi possível importar. Verifique o arquivo e sua conexão.", "error");
   } finally {
     evento.target.value = "";
   }
 });
 
-carregar();
+if (supabase) {
+  supabase.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      console.error("Não foi possível verificar a sessão.", error);
+      mostrarStatus($("authStatus"), "Não foi possível verificar sua sessão. Atualize a página e tente novamente.", "error");
+      return;
+    }
+    exibirSessao(data.session);
+  });
+}
+
 $("data").value = dataHoje();
 renderizar();
-abrirPagina(location.hash.slice(1) || "inicio");
