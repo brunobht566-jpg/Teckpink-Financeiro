@@ -1,0 +1,25 @@
+{
+  "name": "TeckPink Financeiro",
+  "short_name": "TeckPink",
+  "description": "Controle financeiro para organizar receitas, despesas e resultados.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07182f",
+  "theme_color": "#10243a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

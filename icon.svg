@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0" stop-color="#123d88"/>
+      <stop offset=".58" stop-color="#09172f"/>
+      <stop offset="1" stop-color="#030817"/>
+    </radialGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#27b6ff"/>
+      <stop offset="1" stop-color="#1259d6"/>
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ff74b9"/>
+      <stop offset="1" stop-color="#ff39d0"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff16a"/>
+      <stop offset=".5" stop-color="#ffc928"/>
+      <stop offset="1" stop-color="#ff8b00"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#000" flood-opacity=".65"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" rx="210" fill="url(#bg)" stroke="#12caff" stroke-width="18"/>
+  <ellipse cx="512" cy="430" rx="420" ry="320" fill="none" stroke="#1a77ff" stroke-width="18" opacity=".75"/>
+  <path d="M80 330 C230 176 390 142 520 180 C690 230 820 390 920 520" fill="none" stroke="#35e3ff" stroke-width="16" opacity=".9"/>
+
+  <g filter="url(#shadow)">
+    <g transform="rotate(-12 360 300)">
+      <rect x="142" y="225" width="430" height="270" rx="38" fill="url(#blue)" stroke="#6fdcff" stroke-width="12"/>
+      <rect x="142" y="316" width="430" height="52" fill="#0a65cb" opacity=".9"/>
+      <rect x="190" y="388" width="78" height="58" rx="12" fill="url(#gold)" stroke="#ffe88a" stroke-width="7"/>
+      <g stroke="#b86e00" stroke-width="5" opacity=".75">
+        <path d="M216 388v58M242 388v58M190 417h78"/>
+      </g>
+    </g>
+
+    <g transform="rotate(8 650 310)">
+      <path d="M500 180h250l58 55-18 250H498z" fill="#f7fbff" stroke="#dceeff" stroke-width="10"/>
+      <circle cx="550" cy="230" r="48" fill="none" stroke="#5c7fae" stroke-width="16"/>
+      <path d="M550 180v100M530 198c0-18 12-26 28-26M530 262c0 18 15 28 31 28" fill="none" stroke="#5c7fae" stroke-width="16" stroke-linecap="round"/>
+      <path d="M635 250h120M635 300h120M635 350h120" stroke="#6e86a8" stroke-width="22" stroke-linecap="round"/>
+    </g>
+
+    <rect x="245" y="430" width="560" height="380" rx="82" fill="#081f48" stroke="#13c5ff" stroke-width="20"/>
+    <rect x="272" y="458" width="506" height="324" rx="58" fill="#102e5f" stroke="#087ee5" stroke-width="10"/>
+    <path d="M294 730c70 42 390 42 464 0" fill="none" stroke="#21d8ff" stroke-width="14" stroke-dasharray="20 18" opacity=".9"/>
+
+    <path d="M490 518c-42-38-118-14-118 48 0 7 1 14 3 20-42 13-58 66-28 96 18 18 40 22 60 18 12 40 57 56 91 30 25-19 28-51 24-80z" fill="#1686d8" stroke="#35d3ff" stroke-width="14"/>
+    <path d="M532 518c42-38 118-14 118 48 0 7-1 14-3 20 42 13 58 66 28 96-18 18-40 22-60 18-12 40-57 56-91 30-25-19-28-51-24-80z" fill="#b838ca" stroke="#ff69bd" stroke-width="14"/>
+    <path d="M512 520v208" stroke="#50bfff" stroke-width="16"/>
+    <path d="M416 578c20 0 31 13 31 30M410 680c24 0 38-12 38-34M438 620c28 0 46-18 46-42M608 578c-20 0-31 13-31 30M614 680c-24 0-38-12-38-34M586 620c-28 0-46-18-46-42" fill="none" stroke="#54d9ff" stroke-width="16" stroke-linecap="round"/>
+    <path d="M610 578c20 0 31 13 31 30M614 680c-24 0-38-12-38-34M586 620c-28 0-46-18-46-42" fill="none" stroke="#ff80cf" stroke-width="16" stroke-linecap="round"/>
+
+    <rect x="718" y="590" width="154" height="190" rx="48" fill="#0b2252" stroke="#20adff" stroke-width="12"/>
+    <rect x="747" y="620" width="96" height="150" rx="42" fill="#193f85"/>
+    <circle cx="815" cy="694" r="38" fill="#eafaff" stroke="#d2e8ff" stroke-width="9"/>
+
+    <g>
+      <ellipse cx="246" cy="688" rx="142" ry="48" fill="#ffb300" stroke="#ffe86b" stroke-width="12"/>
+      <rect x="104" y="688" width="284" height="86" fill="#ffb300"/>
+      <ellipse cx="246" cy="774" rx="142" ry="48" fill="#ff9d00" stroke="#ffe36a" stroke-width="12"/>
+      <ellipse cx="246" cy="688" rx="142" ry="48" fill="#ffd928" stroke="#fff28a" stroke-width="12"/>
+      <ellipse cx="246" cy="688" rx="92" ry="28" fill="#d98b00"/>
+      <g stroke="#ffe96a" stroke-width="8" opacity=".8">
+        <path d="M174 650v100M246 650v100M318 650v100"/>
+      </g>
+      <circle cx="390" cy="720" r="124" fill="url(#gold)" stroke="#fff39a" stroke-width="18"/>
+      <circle cx="390" cy="720" r="100" fill="#ffba16" stroke="#eb8400" stroke-width="12"/>
+      <text x="390" y="760" text-anchor="middle" font-family="Arial, sans-serif" font-size="130" font-weight="700" fill="#fff5b0" stroke="#d98a00" stroke-width="4">$</text>
+    </g>
+
+    <g transform="translate(765 390)">
+      <rect x="0" y="102" width="48" height="180" rx="22" fill="#38aaf2"/>
+      <rect x="70" y="48" width="48" height="234" rx="22" fill="#5aa4ff"/>
+      <rect x="140" y="-38" width="48" height="320" rx="22" fill="#32c0e8"/>
+      <path d="M195 -20 35 -174" fill="none" stroke="#63ddff" stroke-width="18"/>
+      <path d="M34-174 122-126 4-86z" fill="#76eaff" stroke="#d6fbff" stroke-width="8"/>
+    </g>
+  </g>
+
+  <rect x="38" y="858" width="948" height="130" rx="50" fill="#07152e" fill-opacity=".88"/>
+  <text x="512" y="940" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="82" fill="#fff">Teck<tspan fill="#ff64c8">Pink</tspan></text>
+  <text x="512" y="984" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="34" fill="#eef6ff">FINANCEIRO</text>
+</svg>
