@@ -225,16 +225,25 @@ function abrirPagina(nome) {
     const ativo = botao.dataset.page === pagina;
     botao.classList.toggle("active", ativo);
     botao.setAttribute("aria-current", ativo ? "page" : "false");
+    botao.setAttribute("aria-pressed", ativo ? "true" : "false");
   });
 
   if (location.hash !== `#${pagina}`) {
-    history.replaceState(null, "", `#${pagina}`);
+    history.pushState(null, "", `#${pagina}`);
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 document.querySelectorAll(".menu-item").forEach(botao => {
   botao.addEventListener("click", () => abrirPagina(botao.dataset.page));
+});
+
+window.addEventListener("popstate", () => {
+  abrirPagina(location.hash.slice(1) || "inicio");
+});
+
+window.addEventListener("hashchange", () => {
+  abrirPagina(location.hash.slice(1) || "inicio");
 });
 
 function excluirLancamento(id) {
