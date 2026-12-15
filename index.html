@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243a">
+  <title>TeckPink Financeiro</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>💰 TeckPink Financeiro</h1>
+      <p>Organize suas receitas, despesas e acompanhe seu dinheiro.</p>
+    </header>
+
+    <div class="cards">
+      <div class="card"><p>Saldo do período</p><h2 class="blue" id="saldo">R$ 0,00</h2></div>
+      <div class="card"><p>Receitas</p><h2 class="green" id="receitas">R$ 0,00</h2></div>
+      <div class="card"><p>Despesas</p><h2 class="red" id="despesas">R$ 0,00</h2></div>
+      <div class="card"><p>Lançamentos</p><h2 id="quantidade">0</h2></div>
+    </div>
+
+    <section>
+      <h3 id="formTitle">➕ Nova movimentação</h3>
+      <form id="formulario">
+        <div class="formgrid">
+          <div class="full">
+            <label for="descricao">Descrição</label>
+            <input id="descricao" type="text" maxlength="80" placeholder="Ex.: mercado, salário, conta de luz" required>
+          </div>
+          <div>
+            <label for="valor">Valor (R$)</label>
+            <input id="valor" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" required>
+          </div>
+          <div>
+            <label for="tipo">Tipo</label>
+            <select id="tipo">
+              <option value="despesa">Despesa</option>
+              <option value="receita">Receita</option>
+            </select>
+          </div>
+          <div>
+            <label for="categoria">Categoria</label>
+            <select id="categoria">
+              <option>Alimentação</option><option>Moradia</option><option>Transporte</option>
+              <option>Saúde</option><option>Lazer</option><option>Educação</option>
+              <option>Salário</option><option>Serviços</option><option>Compras</option>
+              <option>Pets</option><option>Outros</option>
+            </select>
+          </div>
+          <div>
+            <label for="periodicidade">Frequência</label>
+            <select id="periodicidade">
+              <option value="variavel">Variável</option>
+              <option value="fixo">Fixo</option>
+            </select>
+          </div>
+          <div class="full">
+            <label for="data">Data</label>
+            <input id="data" type="date" required>
+          </div>
+        </div>
+        <button class="primary" type="submit" id="saveButton">Salvar movimentação</button>
+        <button class="secondary cancel-edit" type="button" id="cancelEdit" hidden>Cancelar edição</button>
+      </form>
+    </section>
+
+    <section>
+      <h3>📊 Resumo financeiro</h3>
+      <label for="mesResumo">Período do resumo</label>
+      <select id="mesResumo"><option value="todos">Todo o período</option></select>
+      <div class="summary-row"><span>Receitas</span><strong class="green" id="resReceitas">R$ 0,00</strong></div>
+      <div class="summary-row"><span>Despesas</span><strong class="red" id="resDespesas">R$ 0,00</strong></div>
+      <div class="bar" aria-label="Proporção entre receitas e despesas">
+        <div class="income" id="barraReceita" style="width:0%"></div>
+        <div class="expense" id="barraDespesa" style="width:0%"></div>
+      </div>
+      <div class="summary-row"><span>Despesas fixas</span><strong id="fixas">R$ 0,00</strong></div>
+      <div class="summary-row"><span>Despesas variáveis</span><strong id="variaveis">R$ 0,00</strong></div>
+      <div class="summary-row"><span>Resultado</span><strong id="resultado">R$ 0,00</strong></div>
+    </section>
+
+    <section>
+      <h3>📒 Histórico de movimentações</h3>
+      <div class="filters">
+        <div>
+          <label for="filtroMes">Filtrar por mês</label>
+          <select id="filtroMes"><option value="">Todos os meses</option></select>
+        </div>
+        <div>
+          <label for="filtroTipo">Filtrar por tipo</label>
+          <select id="filtroTipo">
+            <option value="">Todos</option>
+            <option value="receita">Receitas</option>
+            <option value="despesa">Despesas</option>
+          </select>
+        </div>
+      </div>
+      <div id="lista" aria-live="polite"></div>
+    </section>
+
+    <section>
+      <h3>💾 Backup dos seus dados</h3>
+      <div class="actions">
+        <button class="secondary" id="exportar" type="button">Exportar backup</button>
+        <button class="secondary" id="importar" type="button">Importar backup</button>
+      </div>
+      <input type="file" id="fileImport" accept=".json,application/json" hidden>
+      <p class="note">Os lançamentos ficam salvos neste navegador e neste aparelho. Exporte um backup regularmente para não perder seus dados. Limpar os dados do navegador pode apagar os lançamentos. O backup não é sincronizado automaticamente entre aparelhos.</p>
+    </section>
+  </div>
+</body>
+</html>
