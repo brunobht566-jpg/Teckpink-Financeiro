@@ -24,6 +24,34 @@ header { text-align: center; padding: 18px 0 10px; }
 header h1 { margin: 0 0 7px; color: var(--green); }
 header p { margin: 0; color: var(--muted); font-size: 14px; }
 
+.menu {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+  margin: 18px 0 16px;
+  padding: 7px;
+  border: 1px solid #29384d;
+  border-radius: 15px;
+  background: var(--panel);
+}
+
+.menu-item {
+  min-width: 0;
+  padding: 10px 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.menu-item.active {
+  background: var(--green);
+  color: #102a2b;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
 .cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -112,4 +140,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .card, section { padding: 13px; }
   .item { align-items: flex-start; }
   .actions { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 650px) {
+  .menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .menu-item:first-child {
+    grid-column: 1 / -1;
+  }
 }

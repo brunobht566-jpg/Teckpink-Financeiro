@@ -16,14 +16,25 @@
       <p>Organize suas receitas, despesas e acompanhe seu dinheiro.</p>
     </header>
 
-    <div class="cards">
-      <div class="card"><p>Saldo do período</p><h2 class="blue" id="saldo">R$ 0,00</h2></div>
-      <div class="card"><p>Receitas</p><h2 class="green" id="receitas">R$ 0,00</h2></div>
-      <div class="card"><p>Despesas</p><h2 class="red" id="despesas">R$ 0,00</h2></div>
-      <div class="card"><p>Lançamentos</p><h2 id="quantidade">0</h2></div>
-    </div>
+    <nav class="menu" aria-label="Menu principal">
+      <button class="menu-item active" type="button" data-page="inicio">🏠 Início</button>
+      <button class="menu-item" type="button" data-page="movimentacao">➕ Nova movimentação</button>
+      <button class="menu-item" type="button" data-page="resumo">📊 Resumo</button>
+      <button class="menu-item" type="button" data-page="historico">📒 Histórico</button>
+      <button class="menu-item" type="button" data-page="backup">💾 Backup</button>
+    </nav>
 
-    <section>
+    <section class="page active" id="pagina-inicio" data-page="inicio">
+      <h3>🏠 Visão geral</h3>
+      <div class="cards">
+        <div class="card"><p>Saldo do período</p><h2 class="blue" id="saldo">R$ 0,00</h2></div>
+        <div class="card"><p>Receitas</p><h2 class="green" id="receitas">R$ 0,00</h2></div>
+        <div class="card"><p>Despesas</p><h2 class="red" id="despesas">R$ 0,00</h2></div>
+        <div class="card"><p>Lançamentos</p><h2 id="quantidade">0</h2></div>
+      </div>
+    </section>
+
+    <section class="page" id="pagina-movimentacao" data-page="movimentacao">
       <h3 id="formTitle">➕ Nova movimentação</h3>
       <form id="formulario">
         <div class="formgrid">
@@ -68,7 +79,7 @@
       </form>
     </section>
 
-    <section>
+    <section class="page" id="pagina-resumo" data-page="resumo">
       <h3>📊 Resumo financeiro</h3>
       <label for="mesResumo">Período do resumo</label>
       <select id="mesResumo"><option value="todos">Todo o período</option></select>
@@ -83,7 +94,7 @@
       <div class="summary-row"><span>Resultado</span><strong id="resultado">R$ 0,00</strong></div>
     </section>
 
-    <section>
+    <section class="page" id="pagina-historico" data-page="historico">
       <h3>📒 Histórico de movimentações</h3>
       <div class="filters">
         <div>
@@ -102,7 +113,7 @@
       <div id="lista" aria-live="polite"></div>
     </section>
 
-    <section>
+    <section class="page" id="pagina-backup" data-page="backup">
       <h3>💾 Backup dos seus dados</h3>
       <div class="actions">
         <button class="secondary" id="exportar" type="button">Exportar backup</button>

@@ -211,8 +211,31 @@ function editarLancamento(id) {
   $("formTitle").textContent = "✏️ Editar movimentação";
   $("saveButton").textContent = "Salvar alterações";
   $("cancelEdit").hidden = false;
+  abrirPagina("movimentacao");
+}
+
+function abrirPagina(nome) {
+  const nomesValidos = ["inicio", "movimentacao", "resumo", "historico", "backup"];
+  const pagina = nomesValidos.includes(nome) ? nome : "inicio";
+
+  document.querySelectorAll(".page").forEach(secao => {
+    secao.classList.toggle("active", secao.dataset.page === pagina);
+  });
+  document.querySelectorAll(".menu-item").forEach(botao => {
+    const ativo = botao.dataset.page === pagina;
+    botao.classList.toggle("active", ativo);
+    botao.setAttribute("aria-current", ativo ? "page" : "false");
+  });
+
+  if (location.hash !== `#${pagina}`) {
+    history.replaceState(null, "", `#${pagina}`);
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
+document.querySelectorAll(".menu-item").forEach(botao => {
+  botao.addEventListener("click", () => abrirPagina(botao.dataset.page));
+});
 
 function excluirLancamento(id) {
   if (!confirm("Deseja realmente excluir esta movimentação?")) return;
@@ -323,3 +346,4 @@ $("fileImport").addEventListener("change", async evento => {
 carregar();
 $("data").value = dataHoje();
 renderizar();
+abrirPagina(location.hash.slice(1) || "inicio");
