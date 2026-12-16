@@ -27,15 +27,22 @@
     </section>
 
     <section id="loginPanel" class="auth-panel" hidden>
-      <h3>🔐 Entrar na conta compartilhada</h3>
+      <div class="login-heading">
+        <span class="login-icon" aria-hidden="true">🔐</span>
+        <div>
+          <h3>Bem-vindo de volta</h3>
+          <p>Entre para acessar suas finanças compartilhadas.</p>
+        </div>
+      </div>
       <form id="loginForm">
         <label for="email">E-mail</label>
-        <input id="email" type="email" autocomplete="username" required>
+        <input id="email" type="email" autocomplete="username" placeholder="voce@exemplo.com" required>
         <label for="password">Senha</label>
-        <input id="password" type="password" autocomplete="current-password" required>
-        <button class="primary" type="submit">Entrar</button>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+        <button class="primary login-submit" type="submit">Entrar <span aria-hidden="true">→</span></button>
       </form>
       <p id="authStatus" class="note" role="status" aria-live="polite"></p>
+      <p class="login-security"><span aria-hidden="true">●</span> Acesso seguro às suas contas autorizadas</p>
     </section>
 
     <div id="appContent" hidden>
