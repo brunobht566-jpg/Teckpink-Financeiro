@@ -3,14 +3,14 @@
 const $ = id => document.getElementById(id);
 const config = window.TECKPINK_SUPABASE_CONFIG || {};
 const LEGACY_STORAGE_KEY = "teckpink_financeiro_v1";
-let supabase = null;
+let supabaseClient = null;
 let lancamentos = [];
 let editandoId = null;
 let usuarioId = null;
 
 try {
   if (config.url && config.anonKey && window.supabase?.createClient) {
-    supabase = window.supabase.createClient(config.url, config.anonKey);
+    supabaseClient = window.supabase.createClient(config.url, config.anonKey);
   }
 } catch (erro) {
   console.error("Configuração do Supabase inválida.", erro);
@@ -91,7 +91,7 @@ async function importarDadosLocais() {
     return;
   }
 
-  const { error } = await supabase
+  const { error } = await supabaseClient
     .from("lancamentos")
     .upsert(validos, { onConflict: "id", ignoreDuplicates: true });
   if (error) throw error;
@@ -99,10 +99,10 @@ async function importarDadosLocais() {
 }
 
 async function carregarDados() {
-  if (!supabase || !usuarioId) return;
+  if (!supabaseClient || !usuarioId) return;
   const idDaSessao = usuarioId;
   mostrarStatus($("appStatus"), "Atualizando dados...");
-  const { data: membership, error: membershipError } = await supabase
+  const { data: membership, error: membershipError } = await supabaseClient
     .from("finance_members")
     .select("user_id")
     .maybeSingle();
@@ -110,7 +110,7 @@ async function carregarDados() {
   if (!membership) throw new Error("Esta conta ainda não foi autorizada para acessar os dados compartilhados.");
   await importarDadosLocais();
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from("lancamentos")
     .select("id, descricao, valor, tipo, categoria, periodicidade, data")
     .order("data", { ascending: false });
@@ -301,7 +301,7 @@ function exibirSessao(session) {
     usuarioId = null;
     lancamentos = [];
     $("appContent").hidden = true;
-    $("loginPanel").hidden = !supabase;
+    $("loginPanel").hidden = !supabaseClient;
     $("accountEmail").textContent = "";
     mostrarStatus($("authStatus"));
     return;
@@ -323,9 +323,9 @@ function exibirSessao(session) {
   abrirPagina(location.hash.slice(1) || "inicio");
 }
 
-if (supabase) {
+if (supabaseClient) {
   $("loginPanel").hidden = false;
-  supabase.auth.onAuthStateChange((_evento, session) => {
+  supabaseClient.auth.onAuthStateChange((_evento, session) => {
     setTimeout(() => exibirSessao(session), 0);
   });
 } else {
@@ -334,9 +334,9 @@ if (supabase) {
 
 $("loginForm").addEventListener("submit", async evento => {
   evento.preventDefault();
-  if (!supabase) return;
+  if (!supabaseClient) return;
   mostrarStatus($("authStatus"), "Entrando...");
-  const { error } = await supabase.auth.signInWithPassword({
+  const { error } = await supabaseClient.auth.signInWithPassword({
     email: $("email").value.trim(),
     password: $("password").value
   });
@@ -348,7 +348,7 @@ $("loginForm").addEventListener("submit", async evento => {
 
 async function excluirLancamento(id) {
   if (!confirm("Deseja realmente excluir esta movimentação para todas as pessoas?")) return;
-  const { error } = await supabase.from("lancamentos").delete().eq("id", id);
+  const { error } = await supabaseClient.from("lancamentos").delete().eq("id", id);
   if (error) {
     console.error("Não foi possível excluir a movimentação.", error);
     mostrarStatus($("appStatus"), "Não foi possível excluir a movimentação.", "error");
@@ -397,7 +397,7 @@ $("formulario").addEventListener("submit", async evento => {
     data
   };
 
-  const { error } = await supabase.from("lancamentos").upsert(item);
+  const { error } = await supabaseClient.from("lancamentos").upsert(item);
   if (error) {
     console.error("Não foi possível salvar a movimentação compartilhada.", error);
     mostrarStatus($("appStatus"), "Não foi possível salvar. Verifique sua conexão e tente novamente.", "error");
@@ -427,7 +427,7 @@ $("atualizar").addEventListener("click", () => {
 });
 
 $("sair").addEventListener("click", async () => {
-  const { error } = await supabase.auth.signOut();
+  const { error } = await supabaseClient.auth.signOut();
   if (error) {
     console.error("Não foi possível encerrar a sessão.", error);
     mostrarStatus($("appStatus"), "Não foi possível sair da conta.", "error");
@@ -474,7 +474,7 @@ $("fileImport").addEventListener("change", async evento => {
 
     if (!confirm(`Foram encontrados ${validos.length} lançamentos válidos. Os dados serão mesclados, sem apagar lançamentos existentes. Continuar?`)) return;
     if (validos.length) {
-      const { error } = await supabase
+      const { error } = await supabaseClient
         .from("lancamentos")
         .upsert(validos, { onConflict: "id", ignoreDuplicates: true });
       if (error) throw error;
@@ -490,8 +490,8 @@ $("fileImport").addEventListener("change", async evento => {
   }
 });
 
-if (supabase) {
-  supabase.auth.getSession().then(({ data, error }) => {
+if (supabaseClient) {
+  supabaseClient.auth.getSession().then(({ data, error }) => {
     if (error) {
       console.error("Não foi possível verificar a sessão.", error);
       mostrarStatus($("authStatus"), "Não foi possível verificar sua sessão. Atualize a página e tente novamente.", "error");
